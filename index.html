@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#08090a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Breathe — You're Safe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      /* Linear-inspired palette, adapted for calm */
+      --bg-deep: #08090a;
+      --bg-panel: #0f1011;
+      --bg-elevated: #191a1b;
+      --bg-hover: rgba(255,255,255,0.04);
+      
+      --text-primary: #f7f8f8;
+      --text-secondary: #d0d6e0;
+      --text-tertiary: #8a8f98;
+      --text-muted: #62666d;
+      
+      --accent-primary: #5e6ad2;
+      --accent-bright: #7170ff;
+      --accent-hover: #828fff;
+      --accent-soft: rgba(94, 106, 210, 0.15);
+      
+      --success: #27a644;
+      --success-soft: rgba(39, 166, 68, 0.15);
+      
+      --border-subtle: rgba(255,255,255,0.05);
+      --border-standard: rgba(255,255,255,0.08);
+      --border-accent: rgba(94, 106, 210, 0.3);
+      
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+      
+      --shadow-soft: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-elevated: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 40px rgba(94, 106, 210, 0.2);
+    }
+    
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-feature-settings: 'cv01', 'ss03';
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Main container */
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+    }
+    
+    /* Header */
+    .header {
+      padding: 20px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .timer {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .timer-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .sos-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border: none;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+    }
+    
+    .sos-btn:active {
+      transform: scale(0.95);
+    }
+    
+    /* Breathing section - the hero */
+    .breathing-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 20px 0;
+    }
+    
+    .breathing-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .breathing-ring {
+      position: relative;
+      width: 220px;
+      height: 220px;
+    }
+    
+    .ring-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .ring-progress {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+    
+    .ring-progress.active {
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .ring-inner {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-deep) 100%);
+      border: 1px solid var(--border-standard);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 1s ease-in-out;
+    }
+    
+    .breathing-phase {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    
+    .breathing-count {
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--accent-bright);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .breathing-hint {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+    }
+    
+    /* Start button */
+    .start-btn {
+      padding: 14px 40px;
+      background: var(--accent-primary);
+      border: none;
+      border-radius: var(--radius-full);
+      color: white;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .start-btn:hover {
+      background: var(--accent-bright);
+      box-shadow: var(--shadow-elevated), var(--shadow-glow);
+    }
+    
+    .start-btn:active {
+      transform: scale(0.97);
+    }
+    
+    .start-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+    
+    /* Mode toggle */
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      padding: 4px;
+      background: var(--bg-panel);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .mode-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-full);
+      color: var(--text-tertiary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+    }
+    
+    /* Reassurance bar */
+    .reassurance-bar {
+      text-align: center;
+      padding: 16px 20px;
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    
+    .reassurance-text {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      transition: opacity 1.5s ease;
+    }
+    
+    /* Tool buttons */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-bottom: 24px;
+      flex-shrink: 0;
+    }
+    
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .tool-btn:active {
+      transform: scale(0.96);
+    }
+    
+    .tool-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--border-accent);
+      color: var(--accent-bright);
+    }
+    
+    .tool-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    
+    .tool-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-deep);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .overlay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    
+    .overlay-title {
+      font-size: 17px;
+      font-weight: 500;
+    }
+    
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-subtle);
+      border-radius: 50%;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .close-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .overlay-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+    }
+    
+    /* Grounding overlay */
+    .grounding-card {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .grounding-number {
+      font-size: 96px;
+      font-weight: 300;
+      color: var(--accent-bright);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+    
+    .grounding-prompt {
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 40px;
+    }
+    
+    .grounding-hint {
+      font-size: 14px;
+      color: var(--text-tertiary);
+    }
+    
+    /* PMR overlay */
+    .pmr-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    
+    .pmr-body-part {
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+    
+    .pmr-instruction {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    
+    .pmr-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    
+    .pmr-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-standard);
+      transition: background 0.3s ease;
+    }
+    
+    .pmr-dot.active {
+      background: var(--accent-primary);
+    }
+    
+    .pmr-dot.complete {
+      background: var(--success);
+    }
+    
+    /* Truth cards */
+    .truth-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      margin-bottom: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .truth-card:active {
+      transform: scale(0.98);
+    }
+    
+    .truth-text {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+    
+    /* Distraction game */
+    .bubble-game {
+      position: relative;
+      height: 300px;
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), transparent);
+      border: 1px solid var(--border-standard);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    .bubble:active {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    /* SOS Mode */
+    .sos-mode .overlay-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 32px;
+    }
+    
+    .sos-breathing {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.2) 0%, rgba(185, 28, 28, 0.1) 100%);
+      border: 2px solid rgba(220, 38, 38, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 4s ease-in-out;
+    }
+    
+    .sos-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .sos-message {
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+    
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    @keyframes breathe-in {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.15); }
+    }
+    
+    @keyframes breathe-out {
+      0% { transform: scale(1.15); }
+      100% { transform: scale(0.95); }
+    }
+    
+    .breathe-in {
+      animation: breathe-in 4s ease-in-out forwards;
+    }
+    
+    .breathe-hold {
+      /* No animation, hold current scale */
+    }
+    
+    .breathe-out {
+      animation: breathe-out 8s ease-in-out forwards;
+    }
+    
+    /* Vibration feedback indicator */
+    .vibrate-indicator {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-standard);
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      color: var(--text-tertiary);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .vibrate-indicator.visible {
+      opacity: 1;
+    }
+    
+    /* Safe area padding for notched phones */
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      .tools {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="timer" id="timer">00:00</div>
+        <div class="timer-label">Safe for <span id="timer-mins">0</span> min</div>
+      </div>
+      <button class="sos-btn" id="sosBtn">SOS</button>
+    </div>
+    
+    <!-- Breathing Section -->
+    <div class="breathing-section">
+      <div class="breathing-container">
+        <div class="breathing-ring">
+          <div class="ring-bg"></div>
+          <div class="ring-progress" id="ringProgress"></div>
+          <div class="ring-inner" id="ringInner">
+            <div class="breathing-phase" id="breathingPhase">Ready</div>
+            <div class="breathing-count" id="breathingCount">—</div>
+          </div>
+        </div>
+        
+        <button class="start-btn" id="startBtn">Begin</button>
+        
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="mode478">4-7-8</button>
+          <button class="mode-btn" id="modeBox">Box</button>
+        </div>
+      </div>
+      
+      <div class="reassurance-bar">
+        <div class="reassurance-text" id="reassurance">Panic peaks in 10 minutes. You're already passing through.</div>
+      </div>
+    </div>
+    
+    <!-- Tools -->
+    <div class="tools">
+      <button class="tool-btn" id="rainBtn">
+        <span class="tool-icon">🌧</span>
+        <span class="tool-label">Rain</span>
+      </button>
+      <button class="tool-btn" id="groundBtn">
+        <span class="tool-icon">🌍</span>
+        <span class="tool-label">Ground</span>
+      </button>
+      <button class="tool-btn" id="pmrBtn">
+        <span class="tool-icon">💪</span>
+        <span class="tool-label">Relax</span>
+      </button>
+      <button class="tool-btn" id="truthBtn">
+        <span class="tool-icon">💭</span>
+        <span class="tool-label">Truths</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Grounding Overlay -->
+  <div class="overlay" id="groundOverlay">
+    <div class="overlay-header">
+      <div class="overlay-title">5-4-3-2-1 Grounding</div>
+      <button class="close-btn" id="closeGround">×</button>
+    </div>
+    <div class="overlay-content">
+      <div class="grounding-card" id="groundCard">
+        <div class="grounding-number" id="groundNum">5</div>
+        <div class="grounding-prompt" id="groundPrompt">things you can see</div>
+        <div class="grounding-hint">Tap anywhere to continue</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- PMR Overlay -->
+  <div class="overlay" id="pmrOverlay">
+    <div class="overlay-header">
+      <div class="overlay-title">Muscle Relaxation</div>
+      <button class="close-btn" id="closePmr">×</button>
+    </div>
+    <div class="overlay-content">
+      <div class="pmr-step" id="pmrStep">
+        <div class="pmr-body-part" id="pmrBody">Shoulders</div>
+        <div class="pmr-instruction" id="pmrInstr">Tense your shoulders for 5 seconds... then release and feel the tension melt away.</div>
+      </div>
+      <div class="pmr-progress" id="pmrProgress"></div>
+      <p style="text-align: center; margin-top: 24px; color: var(--text-tertiary); font-size: 14px;">Tap to continue</p>
+    </div>
+  </div>
+  
+  <!-- Truth Cards Overlay -->
+  <div class="overlay" id="truthOverlay">
+    <div class="overlay-header">
+      <div class="overlay-title">Truth Cards</div>
+      <button class="close-btn" id="closeTruth">×</button>
+    </div>
+    <div class="overlay-content" id="truthContent"></div>
+  </div>
+  
+  <!-- SOS Overlay -->
+  <div class="overlay sos-mode" id="sosOverlay">
+    <div class="overlay-header">
+      <div class="overlay-title">Emergency Calm</div>
+      <button class="close-btn" id="closeSos">×</button>
+    </div>
+    <div class="overlay-content">
+      <div class="sos-breathing" id="sosBreathing">
+        <div class="sos-label" id="sosLabel">Breathe with me</div>
+      </div>
+      <div class="sos-message" id="sosMessage">This feeling is intense but temporary. Your body knows how to return to calm.</div>
+    </div>
+  </div>
+  
+  <!-- Vibration indicator -->
+  <div class="vibrate-indicator" id="vibrateIndicator">Haptic feedback active</div>
+
+  <script>
+    // =============================================
+    // STATE
+    // =============================================
+    const state = {
+      breathing: { active: false, mode: '478', phase: 0, timer: null },
+      rain: { active: false, ctx: null, node: null },
+      grounding: { step: 0 },
+      pmr: { step: 0 },
+      truth: { index: 0 }
+    };
+    
+    // =============================================
+    // HAPTIC FEEDBACK
+    // =============================================
+    function vibrate(pattern) {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(pattern);
+      }
+    }
+    
+    // =============================================
+    // TIMER
+    // =============================================
+    const timerEl = document.getElementById('timer');
+    const timerMinsEl = document.getElementById('timer-mins');
+    const startTime = Date.now();
+    
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+      timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      timerMinsEl.textContent = mins;
+      requestAnimationFrame(updateTimer);
+    }
+    updateTimer();
+    
+    // =============================================
+    // BREATHING
+    // =============================================
+    const ringInner = document.getElementById('ringInner');
+    const ringProgress = document.getElementById('ringProgress');
+    const breathingPhase = document.getElementById('breathingPhase');
+    const breathingCount = document.getElementById('breathingCount');
+    const startBtn = document.getElementById('startBtn');
+    const mode478 = document.getElementById('mode478');
+    const modeBox = document.getElementById('modeBox');
+    
+    const breathingModes = {
+      '478': [
+        { name: 'Breathe In', duration: 4, scale: 1.12 },
+        { name: 'Hold', duration: 7, scale: 1.12 },
+        { name: 'Breathe Out', duration: 8, scale: 0.92 }
+      ],
+      'box': [
+        { name: 'In', duration: 4, scale: 1.12 },
+        { name: 'Hold', duration: 4, scale: 1.12 },
+        { name: 'Out', duration: 4, scale: 0.92 },
+        { name: 'Hold', duration: 4, scale: 0.92 }
+      ]
+    };
+    
+    let breathPhaseIndex = 0;
+    let breathCountdown = 0;
+    
+    function runBreathing() {
+      if (!state.breathing.active) return;
+      
+      const mode = breathingModes[state.breathing.mode];
+      const phase = mode[breathPhaseIndex];
+      
+      // Update UI
+      breathingPhase.textContent = phase.name;
+      breathingCount.textContent = breathCountdown;
+      
+      // Apply scale
+      ringInner.style.transition = `transform 1s ease-out`;
+      ringInner.style.transform = `scale(${phase.scale})`;
+      
+      // Haptic on each second
+      vibrate(10);
+      
+      // Progress ring
+      if (breathCountdown === phase.duration) {
+        ringProgress.classList.add('active');
+      }
+      
+      breathCountdown--;
+      
+      if (breathCountdown < 0) {
+        // Move to next phase
+        breathPhaseIndex = (breathPhaseIndex + 1) % mode.length;
+        breathCountdown = mode[breathPhaseIndex].duration;
+        
+        // Double vibration on phase change
+        vibrate([20, 50, 20]);
+      }
+      
+      state.breathing.timer = setTimeout(runBreathing, 1000);
+    }
+    
+    startBtn.addEventListener('click', () => {
+      state.breathing.active = true;
+      startBtn.classList.add('hidden');
+      ringProgress.classList.add('active');
+      
+      const mode = breathingModes[state.breathing.mode];
+      breathPhaseIndex = 0;
+      breathCountdown = mode[0].duration;
+      
+      vibrate([50, 100, 50]);
+      runBreathing();
+    });
+    
+    mode478.addEventListener('click', () => {
+      state.breathing.mode = '478';
+      mode478.classList.add('active');
+      modeBox.classList.remove('active');
+    });
+    
+    modeBox.addEventListener('click', () => {
+      state.breathing.mode = 'box';
+      modeBox.classList.add('active');
+      mode478.classList.remove('active');
+    });
+    
+    // =============================================
+    // RAIN SOUNDS (Web Audio API)
+    // =============================================
+    const rainBtn = document.getElementById('rainBtn');
+    
+    function createRainSound() {
+      if (!state.rain.ctx) {
+        state.rain.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      // Brown noise buffer
+      const bufferSize = 2 * state.rain.ctx.sampleRate;
+      const buffer = state.rain.ctx.createBuffer(1, bufferSize, state.rain.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.5;
+      }
+      
+      const source = state.rain.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      
+      // Low-pass filter for softer rain
+      const filter = state.rain.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 600;
+      
+      // High-pass to remove rumble
+      const highpass = state.rain.ctx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 200;
+      
+      // Gain
+      const gain = state.rain.ctx.createGain();
+      gain.gain.value = 0.4;
+      
+      source.connect(filter);
+      filter.connect(highpass);
+      highpass.connect(gain);
+      gain.connect(state.rain.ctx.destination);
+      
+      state.rain.node = source;
+      state.rain.gain = gain;
+      
+      source.start();
+    }
+    
+    rainBtn.addEventListener('click', () => {
+      if (!state.rain.active) {
+        if (state.rain.ctx && state.rain.ctx.state === 'suspended') {
+          state.rain.ctx.resume();
+        }
+        createRainSound();
+        state.rain.active = true;
+        rainBtn.classList.add('active');
+        vibrate(30);
+      } else {
+        if (state.rain.node) {
+          state.rain.node.stop();
+          state.rain.node = null;
+        }
+        state.rain.active = false;
+        rainBtn.classList.remove('active');
+        vibrate(20);
+      }
+    });
+    
+    // =============================================
+    // GROUNDING
+    // =============================================
+    const groundBtn = document.getElementById('groundBtn');
+    const groundOverlay = document.getElementById('groundOverlay');
+    const closeGround = document.getElementById('closeGround');
+    const groundCard = document.getElementById('groundCard');
+    const groundNum = document.getElementById('groundNum');
+    const groundPrompt = document.getElementById('groundPrompt');
+    
+    const groundingSteps = [
+      { num: 5, text: 'things you can see' },
+      { num: 4, text: 'things you can touch' },
+      { num: 3, text: 'things you can hear' },
+      { num: 2, text: 'things you can smell' },
+      { num: 1, text: 'thing you can taste' }
+    ];
+    
+    function updateGrounding() {
+      const step = groundingSteps[state.grounding.step];
+      groundNum.textContent = step.num;
+      groundPrompt.textContent = step.text;
+    }
+    
+    groundBtn.addEventListener('click', () => {
+      state.grounding.step = 0;
+      updateGrounding();
+      groundOverlay.classList.add('visible');
+      vibrate(30);
+    });
+    
+    groundCard.addEventListener('click', () => {
+      state.grounding.step++;
+      if (state.grounding.step < groundingSteps.length) {
+        updateGrounding();
+        vibrate(20);
+      } else {
+        groundOverlay.classList.remove('visible');
+        vibrate([20, 50, 40]);
+      }
+    });
+    
+    closeGround.addEventListener('click', () => {
+      groundOverlay.classList.remove('visible');
+    });
+    
+    // =============================================
+    // PMR (Progressive Muscle Relaxation)
+    // =============================================
+    const pmrBtn = document.getElementById('pmrBtn');
+    const pmrOverlay = document.getElementById('pmrOverlay');
+    const closePmr = document.getElementById('closePmr');
+    const pmrStep = document.getElementById('pmrStep');
+    const pmrBody = document.getElementById('pmrBody');
+    const pmrInstr = document.getElementById('pmrInstr');
+    const pmrProgress = document.getElementById('pmrProgress');
+    
+    const pmrSteps = [
+      { part: 'Hands', instr: 'Make tight fists. Squeeze for 5 seconds... now release and feel your hands relax.' },
+      { part: 'Shoulders', instr: 'Raise your shoulders to your ears. Hold tight... now drop them and feel the tension release.' },
+      { part: 'Face', instr: 'Scrunch your face tightly. Hold... now relax and let your face go smooth.' },
+      { part: 'Stomach', instr: 'Tighten your stomach muscles. Hold... now release and breathe freely.' },
+      { part: 'Feet', instr: 'Curl your toes tightly. Hold... now release and feel your feet relax.' },
+      { part: 'Full Body', instr: 'Take a deep breath. Notice how relaxed your whole body feels now.' }
+    ];
+    
+    function updatePmr() {
+      const step = pmrSteps[state.pmr.step];
+      pmrBody.textContent = step.part;
+      pmrInstr.textContent = step.instr;
+      
+      // Update progress dots
+      pmrProgress.innerHTML = pmrSteps.map((_, i) => {
+        let cls = 'pmr-dot';
+        if (i < state.pmr.step) cls += ' complete';
+        if (i === state.pmr.step) cls += ' active';
+        return `<div class="${cls}"></div>`;
+      }).join('');
+    }
+    
+    pmrBtn.addEventListener('click', () => {
+      state.pmr.step = 0;
+      updatePmr();
+      pmrOverlay.classList.add('visible');
+      vibrate(30);
+    });
+    
+    pmrStep.addEventListener('click', () => {
+      state.pmr.step++;
+      if (state.pmr.step < pmrSteps.length) {
+        updatePmr();
+        vibrate(20);
+      } else {
+        pmrOverlay.classList.remove('visible');
+        vibrate([20, 50, 40]);
+      }
+    });
+    
+    closePmr.addEventListener('click', () => {
+      pmrOverlay.classList.remove('visible');
+    });
+    
+    // =============================================
+    // TRUTH CARDS
+    // =============================================
+    const truthBtn = document.getElementById('truthBtn');
+    const truthOverlay = document.getElementById('truthOverlay');
+    const closeTruth = document.getElementById('closeTruth');
+    const truthContent = document.getElementById('truthContent');
+    
+    const truthCards = [
+      'This feeling is temporary.',
+      'You have survived every difficult moment in your life so far.',
+      'Your body knows how to return to calm.',
+      'This is anxiety, not danger.',
+      'You are safe right now.',
+      'This will pass, just like it always does.',
+      'Your nervous system is doing its job — it will settle.',
+      'You are stronger than you feel right now.',
+      'Nothing bad is happening — your brain is just sounding a false alarm.',
+      'You can handle this.'
+    ];
+    
+    function renderTruthCards() {
+      truthContent.innerHTML = truthCards.map(text => `
+        <div class="truth-card" onclick="this.style.opacity = '0.5'; vibrate(20);">
+          <div class="truth-text">${text}</div>
+        </div>
+      `).join('');
+    }
+    
+    truthBtn.addEventListener('click', () => {
+      renderTruthCards();
+      truthOverlay.classList.add('visible');
+      vibrate(30);
+    });
+    
+    closeTruth.addEventListener('click', () => {
+      truthOverlay.classList.remove('visible');
+    });
+    
+    // =============================================
+    // SOS MODE
+    // =============================================
+    const sosBtn = document.getElementById('sosBtn');
+    const sosOverlay = document.getElementById('sosOverlay');
+    const closeSos = document.getElementById('closeSos');
+    const sosBreathing = document.getElementById('sosBreathing');
+    const sosLabel = document.getElementById('sosLabel');
+    const sosMessage = document.getElementById('sosMessage');
+    
+    const sosMessages = [
+      'This feeling is intense but temporary. Your body knows how to return to calm.',
+      'You are safe. Your nervous system is just overreacting.',
+      'Focus on your breath. Each exhale brings you closer to calm.',
+      'This peak will pass within minutes. You\'re already on the way down.'
+    ];
+    
+    let sosActive = false;
+    let sosPhase = 'in';
+    let sosTimer = null;
+    
+    function runSOS() {
+      if (!sosActive) return;
+      
+      if (sosPhase === 'in') {
+        sosLabel.textContent = 'Breathe In';
+        sosBreathing.style.transform = 'scale(1.2)';
+        sosBreathing.style.transition = 'transform 4s ease-out';
+        vibrate([30, 50, 30]);
+        sosPhase = 'out';
+        sosTimer = setTimeout(runSOS, 4000);
+      } else {
+        sosLabel.textContent = 'Breathe Out';
+        sosBreathing.style.transform = 'scale(0.9)';
+        sosBreathing.style.transition = 'transform 8s ease-out';
+        vibrate([50, 100, 50]);
+        sosPhase = 'in';
+        sosTimer = setTimeout(runSOS, 8000);
+      }
+    }
+    
+    sosBtn.addEventListener('click', () => {
+      sosActive = true;
+      sosOverlay.classList.add('visible');
+      sosMessage.textContent = sosMessages[Math.floor(Math.random() * sosMessages.length)];
+      sosPhase = 'in';
+      sosBreathing.style.transform = 'scale(1)';
+      vibrate([100, 100, 100]);
+      runSOS();
+    });
+    
+    closeSos.addEventListener('click', () => {
+      sosActive = false;
+      clearTimeout(sosTimer);
+      sosOverlay.classList.remove('visible');
+    });
+    
+    // =============================================
+    // REASSURANCE ROTATION
+    // =============================================
+    const reassuranceEl = document.getElementById('reassurance');
+    
+    const reassurances = [
+      'Panic peaks in 10 minutes. You\'re already passing through.',
+      'You are safe. This is your body protecting you.',
+      'Each breath brings you closer to calm.',
+      'This feeling is temporary. It always passes.',
+      'You\'ve survived this before. You will again.'
+    ];
+    
+    let reassuranceIndex = 0;
+    
+    function rotateReassurance() {
+      reassuranceEl.style.opacity = '0';
+      setTimeout(() => {
+        reassuranceIndex = (reassuranceIndex + 1) % reassurances.length;
+        reassuranceEl.textContent = reassurances[reassuranceIndex];
+        reassuranceEl.style.opacity = '1';
+      }, 1500);
+    }
+    
+    setInterval(rotateReassurance, 8000);
+    
+    // =============================================
+    // PREVENT ZOOM ON DOUBLE TAP
+    // =============================================
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - (document.lastTouch || 0) < 300) {
+        e.preventDefault();
+      }
+      document.lastTouch = now;
+    }, { passive: false });
+  </script>
+</body>
+</html>
